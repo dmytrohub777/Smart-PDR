@@ -3,6 +3,7 @@ package com.smartpdr.common.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -13,6 +14,7 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -21,6 +23,9 @@ public class GlobalExceptionHandler {
             ResourceNotFoundException exception,
             HttpServletRequest request
     ) {
+        log.warn("Resource not found: {} | path: {}",
+                exception.getMessage(), request.getRequestURI());
+
         return buildResponse(
                 HttpStatus.NOT_FOUND,
                 exception.getMessage(),
@@ -34,6 +39,9 @@ public class GlobalExceptionHandler {
             ConflictException exception,
             HttpServletRequest request
     ) {
+        log.warn("Conflict: {} | path: {}",
+                exception.getMessage(), request.getRequestURI());
+
         return buildResponse(
                 HttpStatus.CONFLICT,
                 exception.getMessage(),
@@ -56,6 +64,9 @@ public class GlobalExceptionHandler {
                         error.getDefaultMessage()
                 ));
 
+        log.warn("Request validation failed | path: {} | errors: {}",
+                request.getRequestURI(), errors);
+
         return buildResponse(
                 HttpStatus.BAD_REQUEST,
                 "Validation failed",
@@ -69,6 +80,9 @@ public class GlobalExceptionHandler {
             ConstraintViolationException exception,
             HttpServletRequest request
     ) {
+        log.warn("Constraint violation: {} | path: {}",
+                exception.getMessage(), request.getRequestURI());
+
         return buildResponse(
                 HttpStatus.BAD_REQUEST,
                 exception.getMessage(),
@@ -82,6 +96,9 @@ public class GlobalExceptionHandler {
             Exception exception,
             HttpServletRequest request
     ) {
+        log.error("Unexpected error | path: {}",
+                request.getRequestURI(), exception);
+
         return buildResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "An unexpected error occurred",

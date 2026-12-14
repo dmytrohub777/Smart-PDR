@@ -2,19 +2,23 @@ package com.smartpdr.common.security;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
+@Component
 public class JwtUtils {
 
     private final SecretKey secretKey;
     private final long expirationMillis;
 
-    public JwtUtils(String secret, long expirationMillis) {
-        this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
-        this.expirationMillis = expirationMillis;
+    public JwtUtils(JwtProperties jwtProperties) {
+        this.secretKey = Keys.hmacShaKeyFor(
+                jwtProperties.getSecret().getBytes(StandardCharsets.UTF_8)
+        );
+        this.expirationMillis = jwtProperties.getExpirationMillis();
     }
 
     public String generateToken(String subject) {
@@ -25,7 +29,7 @@ public class JwtUtils {
                 .subject(subject)
                 .issuedAt(now)
                 .expiration(expiration)
-                .signWith(secretKey)
+                .signWith(secretKey, Jwts.SIG.HS256)
                 .compact();
     }
 
