@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -14,6 +15,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "revoked_tokens")
 @Getter
+@AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class RevokedToken {
 
@@ -23,9 +25,4 @@ public class RevokedToken {
 
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
-
-    public RevokedToken(UUID tokenId, Instant expiresAt) {
-        this.tokenId = tokenId;
-        this.expiresAt = expiresAt;
-    }
 }
