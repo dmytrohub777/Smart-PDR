@@ -11,11 +11,11 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -28,30 +28,27 @@ public class AuthController {
     private final RevokedTokenService revokedTokenService;
 
     @PostMapping("/register")
-    public ResponseEntity<RegisterResponse> register(
+    @ResponseStatus(HttpStatus.CREATED)
+    public RegisterResponse register(
             @Valid @RequestBody RegisterRequest request
     ) {
-        RegisterResponse response = userService.registerStudent(request);
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(response);
+        return userService.registerStudent(request);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(
+    @ResponseStatus(HttpStatus.OK)
+    public LoginResponse login(
             @Valid @RequestBody LoginRequest request
     ) {
-        return ResponseEntity.ok(authService.login(request));
+        return authService.login(request);
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(
             @RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader
     ) {
         String token = authorizationHeader.substring(7);
         revokedTokenService.revokeToken(token);
-
-        return ResponseEntity.noContent().build();
     }
 }
