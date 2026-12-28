@@ -3,6 +3,7 @@ package com.smartpdr.security.service;
 import com.smartpdr.user.entity.AccountStatus;
 import com.smartpdr.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -24,8 +25,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                 new UsernameNotFoundException("User not found")
         );
 
-        return org.springframework.security.core.userdetails.User
-                .withUsername(user.getEmail())
+        return User.withUsername(user.getEmail())
                 .password(user.getPassword())
                 .roles(user.getRole().name())
                 .disabled(user.getStatus() == AccountStatus.INACTIVE)
