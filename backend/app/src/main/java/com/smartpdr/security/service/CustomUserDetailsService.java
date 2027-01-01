@@ -1,8 +1,8 @@
 package com.smartpdr.security.service;
 
+import com.smartpdr.security.userdetails.CustomUserDetails;
 import com.smartpdr.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -24,10 +24,11 @@ public class CustomUserDetailsService implements UserDetailsService {
                 new UsernameNotFoundException("User not found")
         );
 
-        return User.withUsername(user.getEmail())
-                .password(user.getPassword())
-                .roles(user.getRole().name())
-                .disabled(!user.isEnabled())
-                .build();
+        return new CustomUserDetails(
+                user.getEmail(),
+                user.getPassword(),
+                user.getRole(),
+                user.getStatus()
+        );
     }
 }
